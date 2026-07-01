@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Richards Industrials — Type Tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #f7f8fa;
+    --panel-dark: #161b22;
+    --text: #1a1f26;
+    --muted: #5a6470;
+    --accent: #c8102e; /* Richards-ish industrial red */
+    --border: #e3e6ea;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: #e6edf3; }
+  body { font-family: 'Inter', system-ui, sans-serif; }
+
+  .app-header {
+    padding: 32px 48px 24px;
+    border-bottom: 1px solid #21262d;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .app-header h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .app-header p { margin: 4px 0 0; color: #8b949e; font-size: 14px; }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .controls label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px; }
+  .controls button {
+    background: #21262d;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .controls button.active { background: var(--accent); border-color: var(--accent); }
+  .controls button:hover:not(.active) { background: #30363d; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 0;
+  }
+  .card {
+    background: var(--panel);
+    color: var(--text);
+    padding: 40px 44px 48px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    min-width: 0;
+  }
+  .card .fontname {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--text);
+  }
+  .card .fontname strong { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .card .fontname span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .card .kicker {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 500;
+    margin: 0 0 10px;
+  }
+  .card h2.hero {
+    font-size: 42px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    color: var(--text);
+  }
+  .card p.lead {
+    font-size: 17px;
+    line-height: 1.55;
+    color: #3a424c;
+    margin: 0 0 32px;
+    max-width: 44ch;
+  }
+  .card h3.section {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  .card p.body {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #3a424c;
+    margin: 0 0 20px;
+  }
+
+  /* spec table — very common for valve manufacturers */
+  .card .spec {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    font-size: 14px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+  .card .spec dt { color: var(--muted); font-weight: 500; }
+  .card .spec dd { margin: 0; font-weight: 600; text-align: right; color: var(--text); }
+  .card .spec-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 24px 0 10px;
+    font-weight: 600;
+  }
+
+  .card .cta {
+    margin-top: 28px;
+    display: inline-block;
+    padding: 12px 24px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    border-radius: 4px;
+  }
+
+  /* Font families per card */
+  .font-inter { font-family: 'Inter', system-ui, sans-serif; }
+  .font-dm { font-family: 'DM Sans', system-ui, sans-serif; }
+  .font-manrope { font-family: 'Manrope', system-ui, sans-serif; }
+  .font-space { font-family: 'Space Grotesk', system-ui, sans-serif; }
+
+  /* Toggles for optional serif long-form section */
+  .longform {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--border);
+  }
+  .longform p.body { font-family: 'IBM Plex Serif', 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.65; }
+
+  .footer {
+    padding: 24px 48px 48px;
+    color: #8b949e;
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 900px;
+  }
+  .footer strong { color: #e6edf3; }
+  .footer code { background: #21262d; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <h1>Richards Industrials — Web Type Tester</h1>
+    <p>Same content, four typefaces. Pick the one that carries the brand.</p>
+  </div>
+  <div class="controls">
+    <label>Layout:</label>
+    <button data-view="all" class="active">All 4</button>
+    <button data-view="2x2">2 × 2</button>
+    <button data-view="single">Focus one</button>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- INTER -->
+  <section class="card font-inter" data-font="Inter">
+    <div class="fontname"><strong>Inter</strong><span>Google · free · workhorse</span></div>
+    <p class="kicker">FLUID CONTROL SOLUTIONS</p>
+    <h2 class="hero">Precision engineered for the industries that build the world.</h2>
+    <p class="lead">Eight sub-brands. One hundred years of manufacturing. Every valve we ship carries the same commitment to accuracy, safety, and long-term reliability.</p>
+
+    <h3 class="section">Steam &amp; Process Control</h3>
+    <p class="body">From cryogenic to superheated steam, the Bestobell and Jordan product families are engineered in Cincinnati and trusted across chemical processing, food &amp; beverage, and pharmaceutical manufacturing worldwide.</p>
+
+    <p class="spec-title">MARK 33 SANITARY CONTROL VALVE</p>
+    <dl class="spec">
+      <dt>Body material</dt><dd>316L SS</dd>
+      <dt>Size range</dt><dd>½″ – 4″</dd>
+      <dt>Cv range</dt><dd>0.18 – 110</dd>
+      <dt>Max pressure</dt><dd>1,480 psig</dd>
+      <dt>Temperature</dt><dd>−40 to 450 °F</dd>
+      <dt>Compliance</dt><dd>3-A, ASME BPE</dd>
+    </dl>
+
+    <a class="cta" href="#">Request a quote →</a>
+  </section>
+
+  <!-- DM SANS -->
+  <section class="card font-dm" data-font="DM Sans">
+    <div class="fontname"><strong>DM Sans</strong><span>Google · free · warmer</span></div>
+    <p class="kicker">FLUID CONTROL SOLUTIONS</p>
+    <h2 class="hero">Precision engineered for the industries that build the world.</h2>
+    <p class="lead">Eight sub-brands. One hundred years of manufacturing. Every valve we ship carries the same commitment to accuracy, safety, and long-term reliability.</p>
+
+    <h3 class="section">Steam &amp; Process Control</h3>
+    <p class="body">From cryogenic to superheated steam, the Bestobell and Jordan product families are engineered in Cincinnati and trusted across chemical processing, food &amp; beverage, and pharmaceutical manufacturing worldwide.</p>
+
+    <p class="spec-title">MARK 33 SANITARY CONTROL VALVE</p>
+    <dl class="spec">
+      <dt>Body material</dt><dd>316L SS</dd>
+      <dt>Size range</dt><dd>½″ – 4″</dd>
+      <dt>Cv range</dt><dd>0.18 – 110</dd>
+      <dt>Max pressure</dt><dd>1,480 psig</dd>
+      <dt>Temperature</dt><dd>−40 to 450 °F</dd>
+      <dt>Compliance</dt><dd>3-A, ASME BPE</dd>
+    </dl>
+
+    <a class="cta" href="#">Request a quote →</a>
+  </section>
+
+  <!-- MANROPE -->
+  <section class="card font-manrope" data-font="Manrope">
+    <div class="fontname"><strong>Manrope</strong><span>Google · free · premium feel</span></div>
+    <p class="kicker">FLUID CONTROL SOLUTIONS</p>
+    <h2 class="hero">Precision engineered for the industries that build the world.</h2>
+    <p class="lead">Eight sub-brands. One hundred years of manufacturing. Every valve we ship carries the same commitment to accuracy, safety, and long-term reliability.</p>
+
+    <h3 class="section">Steam &amp; Process Control</h3>
+    <p class="body">From cryogenic to superheated steam, the Bestobell and Jordan product families are engineered in Cincinnati and trusted across chemical processing, food &amp; beverage, and pharmaceutical manufacturing worldwide.</p>
+
+    <p class="spec-title">MARK 33 SANITARY CONTROL VALVE</p>
+    <dl class="spec">
+      <dt>Body material</dt><dd>316L SS</dd>
+      <dt>Size range</dt><dd>½″ – 4″</dd>
+      <dt>Cv range</dt><dd>0.18 – 110</dd>
+      <dt>Max pressure</dt><dd>1,480 psig</dd>
+      <dt>Temperature</dt><dd>−40 to 450 °F</dd>
+      <dt>Compliance</dt><dd>3-A, ASME BPE</dd>
+    </dl>
+
+    <a class="cta" href="#">Request a quote →</a>
+  </section>
+
+  <!-- SPACE GROTESK -->
+  <section class="card font-space" data-font="Space Grotesk">
+    <div class="fontname"><strong>Space Grotesk</strong><span>Google · free · character</span></div>
+    <p class="kicker">FLUID CONTROL SOLUTIONS</p>
+    <h2 class="hero">Precision engineered for the industries that build the world.</h2>
+    <p class="lead">Eight sub-brands. One hundred years of manufacturing. Every valve we ship carries the same commitment to accuracy, safety, and long-term reliability.</p>
+
+    <h3 class="section">Steam &amp; Process Control</h3>
+    <p class="body">From cryogenic to superheated steam, the Bestobell and Jordan product families are engineered in Cincinnati and trusted across chemical processing, food &amp; beverage, and pharmaceutical manufacturing worldwide.</p>
+
+    <p class="spec-title">MARK 33 SANITARY CONTROL VALVE</p>
+    <dl class="spec">
+      <dt>Body material</dt><dd>316L SS</dd>
+      <dt>Size range</dt><dd>½″ – 4″</dd>
+      <dt>Cv range</dt><dd>0.18 – 110</dd>
+      <dt>Max pressure</dt><dd>1,480 psig</dd>
+      <dt>Temperature</dt><dd>−40 to 450 °F</dd>
+      <dt>Compliance</dt><dd>3-A, ASME BPE</dd>
+    </dl>
+
+    <a class="cta" href="#">Request a quote →</a>
+  </section>
+
+</main>
+
+<div class="footer">
+  <p><strong>How to read this:</strong> All four fonts are free from Google Fonts and production-safe. They render identical content with identical sizes, weights, and spacing — the only variable is the typeface. Look at the H1 headline, the "Cv range" tabular figures in the spec table, and how the body copy feels at reading distance.</p>
+  <p><strong>Quick reactions:</strong></p>
+  <ul>
+    <li><strong>Inter</strong> — most neutral, most system-UI feel. Safest bet, closest to Bürkert / GEMÜ vibe.</li>
+    <li><strong>DM Sans</strong> — subtle warmth in the letterforms. A touch more brand personality without shouting.</li>
+    <li><strong>Manrope</strong> — feels most "premium industrial." Rounded but disciplined. Good balance between heritage and modern.</li>
+    <li><strong>Space Grotesk</strong> — most distinctive. Reads modern, borderline startup-y. Highest risk / highest reward.</li>
+  </ul>
+  <p>Open <code>richards-type-tester.html</code> in your browser. Resize the window — the grid drops to single column on narrow screens so you can compare stacked. Load links pull from <code>fonts.googleapis.com</code> so you need internet.</p>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.controls button');
+  const grid = document.querySelector('.grid');
+  const cards = document.querySelectorAll('.card');
+  let focusIndex = 0;
+  buttons.forEach(b => b.addEventListener('click', () => {
+    buttons.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const v = b.dataset.view;
+    if (v === 'all') {
+      grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(min(100%, 520px), 1fr))';
+      cards.forEach(c => c.style.display = '');
+    } else if (v === '2x2') {
+      grid.style.gridTemplateColumns = '1fr 1fr';
+      cards.forEach(c => c.style.display = '');
+    } else {
+      grid.style.gridTemplateColumns = '1fr';
+      cards.forEach((c,i) => c.style.display = i === focusIndex ? '' : 'none');
+      // click a card to focus next
+    }
+  }));
+  cards.forEach((c,i) => c.addEventListener('click', () => {
+    if (document.querySelector('.controls button.active').dataset.view === 'single') {
+      focusIndex = (i + 1) % cards.length;
+      cards.forEach((c,j) => c.style.display = j === focusIndex ? '' : 'none');
+    }
+  }));
+</script>
+
+</body>
+</html>
